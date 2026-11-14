@@ -38,7 +38,7 @@ public struct User: SoundCloudIdentifiable, Encodable, Decodable {
         case countryCode = "country_code"
         case followerCount = "followers_count"
         case followingCount = "followings_count"
-        case trackCount = "trackCount"
+        case trackCount = "track_count"
         case avatarURL = "avatar_url"
     }
     
