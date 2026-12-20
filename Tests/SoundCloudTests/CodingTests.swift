@@ -29,6 +29,7 @@ private func trackJSON(id: Int) -> String {
         "playback_count": 10,
         "likes_count": null,
         "reposts_count": 3,
+        "comment_count": 7,
         "created_at": "2023-06-08T14:35:30Z",
         "display_date": "2023-06-09T10:00:00Z",
         "genre": "Techno",
@@ -138,6 +139,8 @@ struct CodingTests {
         #expect(decoded.playbackCount == track.playbackCount)
         #expect(decoded.likeCount == track.likeCount)
         #expect(decoded.repostCount == track.repostCount)
+        #expect(track.commentCount == 7)
+        #expect(decoded.commentCount == track.commentCount)
         #expect(decoded.date == track.date)
         #expect(decoded.user.id == track.user.id)
         #expect(decoded.genre == "Techno")

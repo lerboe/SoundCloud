@@ -22,6 +22,7 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
     public var playbackCount: Int
     public var likeCount: Int
     public var repostCount: Int
+    public var commentCount: Int
     public var date: Date
     /// When the track was published, which can be later than `date`, e.g. for a private track made public.
     public var displayDate: Date
@@ -50,6 +51,7 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
         case playbackCount = "playback_count"
         case likeCount = "likes_count"
         case repostCount = "reposts_count"
+        case commentCount = "comment_count"
         case date = "created_at"
         case displayDate = "display_date"
         case user
@@ -96,6 +98,7 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
         playbackCount = try container.decodeIfPresent(Int.self, forKey: .playbackCount) ?? 0
         likeCount = try container.decodeIfPresent(Int.self, forKey: .likeCount) ?? 0
         repostCount = try container.decodeIfPresent(Int.self, forKey: .repostCount) ?? 0
+        commentCount = try container.decodeIfPresent(Int.self, forKey: .commentCount) ?? 0
         date = try container.decode(Date.self, forKey: .date)
         displayDate = try container.decodeIfPresent(Date.self, forKey: .displayDate) ?? date
         user = try container.decode(User.self, forKey: .user)
@@ -117,6 +120,7 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
         try container.encode(playbackCount, forKey: .playbackCount)
         try container.encode(likeCount, forKey: .likeCount)
         try container.encode(repostCount, forKey: .repostCount)
+        try container.encode(commentCount, forKey: .commentCount)
         try container.encode(date, forKey: .date)
         try container.encode(displayDate, forKey: .displayDate)
         try container.encode(isHD, forKey: .isHD)
