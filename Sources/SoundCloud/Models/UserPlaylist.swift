@@ -67,6 +67,7 @@ public struct UserPlaylist: Playlist {
             }
             catch {
                 // Only some of the tracks are complete, the others merely contain their id
+                self.tracks = try container.decode([PartialTrack].self, forKey: .tracks).compactMap(\.track)
                 if let tracks = try container.decode([Any].self, forKey: .tracks) as? [[String : Any]] {
                     self.trackIDs = tracks.compactMap { $0["id"].map { "\($0)" } }
                 }
@@ -104,6 +105,17 @@ public struct UserPlaylist: Playlist {
     
     public func eraseToAnyPlaylist() -> AnyPlaylist {
         return .user(self)
+    }
+    
+}
+
+/// A track of a playlist that is `nil` if the API only sent its id.
+private struct PartialTrack: Decodable {
+    
+    var track: Track?
+    
+    init(from decoder: Decoder) throws {
+        track = try? Track(from: decoder)
     }
     
 }

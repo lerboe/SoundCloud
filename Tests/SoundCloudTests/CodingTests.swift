@@ -155,6 +155,7 @@ struct CodingTests {
     @Test func userPlaylistRoundTripKeepsAllTrackIDs() throws {
         let playlist = try decodeAPI(UserPlaylist.self, from: userPlaylistJSON)
         #expect(playlist.trackIDs == ["1", "2", "3"])
+        #expect(playlist.tracks?.map(\.id) == ["1"])
 
         let decoded = try roundTrip(playlist)
         #expect(decoded.id == playlist.id)
@@ -163,6 +164,7 @@ struct CodingTests {
         #expect(decoded.secretToken == playlist.secretToken)
         #expect(decoded.date == playlist.date)
         #expect(decoded.trackIDs == ["1", "2", "3"])
+        #expect(decoded.tracks?.map(\.id) == ["1"])
     }
 
     @Test func systemPlaylistRoundTrip() throws {
