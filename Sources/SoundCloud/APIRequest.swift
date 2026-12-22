@@ -30,6 +30,11 @@ public struct APIRequest<T> {
         
         case user(String)
         case userStream(String)
+        case userTopTracks(String)
+        case userTracks(String)
+        case userAlbums(String)
+        case userPlaylists(String)
+        case userReposts(String)
         
         case history
         case addToHistory(String)
@@ -101,6 +106,27 @@ public struct APIRequest<T> {
     
     public static func stream(of user: User) -> APIRequest<Page<Post>> {
         return APIRequest<Page<Post>>(api: .userStream(user.id))
+    }
+    
+    public static func topTracks(of user: User) -> APIRequest<Page<Track>> {
+        return APIRequest<Page<Track>>(api: .userTopTracks(user.id))
+    }
+    
+    public static func tracks(of user: User) -> APIRequest<Page<Track>> {
+        return APIRequest<Page<Track>>(api: .userTracks(user.id))
+    }
+    
+    public static func albums(of user: User) -> APIRequest<Page<UserPlaylist>> {
+        return APIRequest<Page<UserPlaylist>>(api: .userAlbums(user.id))
+    }
+    
+    /// The user's playlists, without their albums.
+    public static func playlists(of user: User) -> APIRequest<Page<UserPlaylist>> {
+        return APIRequest<Page<UserPlaylist>>(api: .userPlaylists(user.id))
+    }
+    
+    public static func reposts(of user: User) -> APIRequest<Page<Post>> {
+        return APIRequest<Page<Post>>(api: .userReposts(user.id))
     }
     
     public static func tracks(_ ids: [String]) -> APIRequest<[Track]> {
@@ -195,6 +221,11 @@ public struct APIRequest<T> {
             
         case .user(let id): return "users/\(id)"
         case .userStream(let id): return "stream/users/\(id)"
+        case .userTopTracks(let id): return "users/\(id)/toptracks"
+        case .userTracks(let id): return "users/\(id)/tracks"
+        case .userAlbums(let id): return "users/\(id)/albums"
+        case .userPlaylists(let id): return "users/\(id)/playlists_without_albums"
+        case .userReposts(let id): return "stream/users/\(id)/reposts"
         
         case .tracks(_): return "tracks"
         case .trackLikes(let id): return "users/\(id)/track_likes"
