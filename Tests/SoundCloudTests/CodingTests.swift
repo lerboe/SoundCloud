@@ -29,11 +29,16 @@ private func trackJSON(id: Int) -> String {
         "playback_count": 10,
         "likes_count": null,
         "reposts_count": 3,
+        "comment_count": 7,
         "created_at": "2023-06-08T14:35:30Z",
+        "display_date": "2023-06-09T10:00:00Z",
+        "genre": "Techno",
+        "tag_list": "\\"deep house\\" techno",
         "media": {
             "transcodings": [
                 {
                     "url": "https://api-v2.soundcloud.com/media/\(id)/stream/hls",
+                    "preset": "aac_160k",
                     "duration": 4057051,
                     "format": { "protocol": "hls", "mime_type": "audio/mpeg" },
                     "quality": "sq"
@@ -134,8 +139,17 @@ struct CodingTests {
         #expect(decoded.playbackCount == track.playbackCount)
         #expect(decoded.likeCount == track.likeCount)
         #expect(decoded.repostCount == track.repostCount)
+        #expect(track.commentCount == 7)
+        #expect(decoded.commentCount == track.commentCount)
         #expect(decoded.date == track.date)
         #expect(decoded.user.id == track.user.id)
+        #expect(decoded.genre == "Techno")
+        #expect(decoded.tagList == track.tagList)
+        #expect(decoded.tags == ["deep house", "techno"])
+        #expect(track.displayDate > track.date)
+        #expect(decoded.displayDate == track.displayDate)
+        #expect(track.isHD)
+        #expect(decoded.isHD)
     }
 
     @Test func userPlaylistRoundTripKeepsAllTrackIDs() throws {
@@ -181,6 +195,23 @@ struct CodingTests {
         #expect(decoded.id == post.id)
         #expect(decoded.isRepost)
         #expect(decoded.tracks.map(\.id) == ["1"])
+    }
+
+}
+
+@Suite("Track tags")
+struct TrackTagTests {
+
+    @Test(arguments: [
+        ("\"Fly With Us\" DjFurax Furax", ["Fly With Us", "DjFurax", "Furax"]),
+        ("\"retro,techno,hard dance\"", ["retro", "techno", "hard dance"]),
+        ("\"Retro \" trance", ["Retro", "trance"]),
+        ("Techno techno amsterdam", ["Techno", "amsterdam"]),
+        ("", []),
+        (nil, []),
+    ] as [(String?, [String])])
+    func tags(tagList: String?, expected: [String]) {
+        #expect(Track.tags(from: tagList) == expected)
     }
 
 }

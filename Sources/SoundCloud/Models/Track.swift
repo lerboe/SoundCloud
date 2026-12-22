@@ -22,8 +22,21 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
     public var playbackCount: Int
     public var likeCount: Int
     public var repostCount: Int
+    public var commentCount: Int
     public var date: Date
+    /// When the track was published, which can be later than `date`, e.g. for a private track made public.
+    public var displayDate: Date
     public var user: User
+    /// Whether a high quality (160 kbit/s) stream is available.
+    public var isHD: Bool
+    public var genre: String?
+    /// Separated by spaces, tags containing spaces are quoted, e.g. `"deep house" techno`.
+    public var tagList: String?
+    
+    /// The tags of `tagList`, without duplicates.
+    public var tags: [String] {
+        return Self.tags(from: tagList)
+    }
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -38,8 +51,13 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
         case playbackCount = "playback_count"
         case likeCount = "likes_count"
         case repostCount = "reposts_count"
+        case commentCount = "comment_count"
         case date = "created_at"
+        case displayDate = "display_date"
         case user
+        case isHD = "is_hd"
+        case genre
+        case tagList = "tag_list"
     }
     
     public init(from decoder: Decoder) throws {
@@ -62,6 +80,7 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
             // API format: the stream is one of the transcodings, durations are in milliseconds
             let media = try container.decode([String: Any].self, forKey: .media)
             let transcodings = media["transcodings"] as? [[String: Any]] ?? []
+            isHD = transcodings.contains { $0["preset"] as? String == "aac_160k" }
             if let file = audioFile(from: transcodings) {
                 streamURL = (file["url"] as? String).flatMap(URL.init(string:))
                 duration = Float(file["duration"] as? Int ?? 0)/1000
@@ -74,12 +93,17 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
             // Format written by `encode(to:)`: the stream URL is stored directly, the duration is in seconds
             streamURL = try container.decodeIfPresent(URL.self, forKey: .streamURL)
             duration = try container.decode(Float.self, forKey: .duration)
+            isHD = try container.decodeIfPresent(Bool.self, forKey: .isHD) ?? false
         }
         playbackCount = try container.decodeIfPresent(Int.self, forKey: .playbackCount) ?? 0
         likeCount = try container.decodeIfPresent(Int.self, forKey: .likeCount) ?? 0
         repostCount = try container.decodeIfPresent(Int.self, forKey: .repostCount) ?? 0
+        commentCount = try container.decodeIfPresent(Int.self, forKey: .commentCount) ?? 0
         date = try container.decode(Date.self, forKey: .date)
+        displayDate = try container.decodeIfPresent(Date.self, forKey: .displayDate) ?? date
         user = try container.decode(User.self, forKey: .user)
+        genre = try container.decodeIfPresent(String.self, forKey: .genre)
+        tagList = try container.decodeIfPresent(String.self, forKey: .tagList)
     }
     
     public func encode(to encoder: Encoder) throws {
@@ -96,8 +120,28 @@ public struct Track: SoundCloudIdentifiable, Encodable, Decodable {
         try container.encode(playbackCount, forKey: .playbackCount)
         try container.encode(likeCount, forKey: .likeCount)
         try container.encode(repostCount, forKey: .repostCount)
+        try container.encode(commentCount, forKey: .commentCount)
         try container.encode(date, forKey: .date)
+        try container.encode(displayDate, forKey: .displayDate)
+        try container.encode(isHD, forKey: .isHD)
         try container.encode(user, forKey: .user)
+        try container.encodeIfPresent(genre, forKey: .genre)
+        try container.encodeIfPresent(tagList, forKey: .tagList)
+    }
+    
+    static func tags(from tagList: String?) -> [String] {
+        var tags = [String]()
+        // Every other part is quoted and thus a single tag, the others are separated by spaces
+        for (idx, part) in (tagList ?? "").components(separatedBy: "\"").enumerated() {
+            tags += idx.isMultiple(of: 2) ? part.split(separator: " ").map(String.init) : [part]
+        }
+        
+        // Some tags are separated by commas instead, e.g. "retro,techno,hard dance"
+        var seen = Set<String>()
+        return tags
+            .flatMap { $0.split(separator: ",") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
     }
     
 }
